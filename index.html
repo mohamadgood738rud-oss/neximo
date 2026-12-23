@@ -1,37 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXIMO 🇪🇬</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090e0b;color:white;font-family:Arial,sans-serif}
-.container{max-width:500px;margin:auto;padding:25px 18px}
-.logo{text-align:center;margin:65px 0 35px}
-.logo h1{font-size:48px;letter-spacing:5px;margin:0;color:#39ed91}
-.logo p{color:#aaa}
-.welcome{text-align:center;font-size:23px;font-weight:bold}
-.sub{text-align:center;color:#aaa;margin:15px 0 35px}
-button{width:100%;padding:17px;margin:9px 0;border:1px solid #24583b;border-radius:13px;background:#14251b;color:white;font-size:17px;cursor:pointer}
+body{margin:0;background:#090e0b;color:white;font-family:Arial}
+.container{max-width:500px;margin:auto;padding:22px 18px}
+.logo{text-align:center;margin:35px 0}
+.logo h1{font-size:45px;letter-spacing:5px;color:#39ed91;margin:0}
+button{width:100%;padding:16px;margin:8px 0;border:1px solid #24583b;border-radius:13px;background:#14251b;color:white;font-size:17px}
 .main{background:#25c878;color:#06150c;font-weight:bold}
 .hidden{display:none}
-.item{text-align:right}
-a{color:#42e995;text-decoration:none}
-footer{text-align:center;color:#888;margin-top:35px;font-size:13px}
+.card{background:#14251b;padding:15px;border-radius:12px;margin:12px 0;border:1px solid #24583b}
+footer{text-align:center;color:#888;margin-top:30px}
 </style>
 </head>
 <body>
 <div class="container">
+
 <section id="home">
-<div class="logo">
-<h1>NEXIMO</h1>
-<p>🇪🇬 EGYPTIAN OTP APP</p>
-</div>
-<div class="welcome">أهلاً بيك في NEXIMO المصري</div>
-<div class="sub">التطبيق الخاص بمحمد (حمو)</div>
-<button class="main" onclick="enterApp()">دخول التطبيق ←</button>
+<div class="logo"><h1>NEXIMO</h1><p>🇪🇬 EGYPTIAN APP</p></div>
+<h3 style="text-align:center">أهلاً بيك في NEXIMO المصري</h3>
+<p style="text-align:center;color:#aaa">التطبيق الخاص بمحمد (حمو)</p>
+<button class="main" onclick="show('platforms')">دخول التطبيق ←</button>
 <button onclick="window.open('https://t.me/Hamo_oo0')">حساب صاحب التطبيق</button>
 <button onclick="window.open('https://t.me/Jxidijdbot')">البوت الرسمي</button>
 <button onclick="window.open('https://t.me/otp2hamo')">قناة NEXIMO</button>
@@ -39,28 +33,86 @@ footer{text-align:center;color:#888;margin-top:35px;font-size:13px}
 </section>
 
 <section id="platforms" class="hidden">
-<div class="logo">
-<h1>NEXIMO</h1>
-<p>اختار المنصة</p>
-</div>
+<div class="logo"><h1>NEXIMO</h1><p>اختار المنصة</p></div>
 <div id="choices"></div>
-<button onclick="goHome()">رجوع</button>
+<button onclick="show('home')">رجوع</button>
 </section>
+
+<section id="numbers" class="hidden">
+<div class="logo"><h1>NEXIMO</h1><p id="platformName"></p></div>
+<div id="numberList">جاري التحميل...</div>
+<button onclick="show('platforms')">رجوع</button>
+</section>
+
 <footer>جميع الحقوق محفوظة © NEXIMO</footer>
 </div>
+
 <script>
-function enterApp(){
-document.getElementById('home').classList.add('hidden');
-document.getElementById('platforms').classList.remove('hidden');
+const SUPABASE_URL='https://kgwzffhfnpivrudxtzia.supabase.co';
+const SUPABASE_KEY='ضع_مفتاح_publishable_هنا';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function show(id){
+['home','platforms','numbers'].forEach(x=>
+document.getElementById(x).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
 }
-function goHome(){
-document.getElementById('platforms').classList.add('hidden');
-document.getElementById('home').classList.remove('hidden');
-}
+
 const platforms=['فيسبوك','واتساب','تيليجرام','تيك توك','منصات أخرى'];
+
 document.getElementById('choices').innerHTML=platforms.map(p=>
-`<button class="item" onclick="alert('سيتم عرض الأرقام التجريبية المتاحة لمنصة '+p)">أرقام ${p} ←</button>`
+`<button onclick="openPlatform('${p}')">أرقام ${p} ←</button>`
 ).join('');
+
+async function openPlatform(platform){
+show('numbers');
+document.getElementById('platformName').textContent=platform;
+const box=document.getElementById('numberList');
+box.textContent='جاري تحميل البيانات...';
+
+const {data,error}=await db.from('demo_numbers')
+.select('id,platform,phone')
+.eq('platform',platform)
+.eq('available',true);
+
+if(error){box.textContent='تعذر تحميل البيانات.';return;}
+if(!data.length){box.textContent='لا توجد أرقام تجريبية متاحة حالياً.';return;}
+
+box.innerHTML='';
+for(const n of data){
+const card=document.createElement('div');
+card.className='card';
+card.textContent=n.phone;
+const messages=document.createElement('button');
+messages.textContent='عرض الرسائل التجريبية';
+messages.onclick=()=>loadMessages(n.id,card);
+card.appendChild(messages);
+box.appendChild(card);
+}
+}
+
+async function loadMessages(id,card){
+const area=document.createElement('div');
+area.className='messages';
+area.textContent='جاري تحميل الرسائل...';
+card.appendChild(area);
+
+const {data,error}=await db.from('demo_messages')
+.select('message,created_at')
+.eq('number_id',id)
+.order('created_at',{ascending:false});
+
+if(error){area.textContent='تعذر تحميل الرسائل';return;}
+area.textContent=data.length?data.map(x=>x.message).join('\n\n'):'لا توجد رسائل تجريبية بعد.';
+}
+
+const channel=db.channel('public-demo-updates')
+.on('postgres_changes',{event:'*',schema:'public',table:'demo_messages'},()=>{
+if(!document.getElementById('numbers').classList.contains('hidden')){
+const p=document.getElementById('platformName').textContent;
+if(p)openPlatform(p);
+}
+}).subscribe();
 </script>
 </body>
 </html>
