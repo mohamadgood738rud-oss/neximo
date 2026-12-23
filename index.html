@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXIMO 🇪🇬</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e0b;color:white;font-family:Arial,sans-serif}
+.container{max-width:500px;margin:auto;padding:25px 18px}
+.logo{text-align:center;margin:65px 0 35px}
+.logo h1{font-size:48px;letter-spacing:5px;margin:0;color:#39ed91}
+.logo p{color:#aaa}
+.welcome{text-align:center;font-size:23px;font-weight:bold}
+.sub{text-align:center;color:#aaa;margin:15px 0 35px}
+button{width:100%;padding:17px;margin:9px 0;border:1px solid #24583b;border-radius:13px;background:#14251b;color:white;font-size:17px;cursor:pointer}
+.main{background:#25c878;color:#06150c;font-weight:bold}
+.hidden{display:none}
+.item{text-align:right}
+a{color:#42e995;text-decoration:none}
+footer{text-align:center;color:#888;margin-top:35px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<section id="home">
+<div class="logo">
+<h1>NEXIMO</h1>
+<p>🇪🇬 EGYPTIAN OTP APP</p>
+</div>
+<div class="welcome">أهلاً بيك في NEXIMO المصري</div>
+<div class="sub">التطبيق الخاص بمحمد (حمو)</div>
+<button class="main" onclick="enterApp()">دخول التطبيق ←</button>
+<button onclick="window.open('https://t.me/Hamo_oo0')">حساب صاحب التطبيق</button>
+<button onclick="window.open('https://t.me/Jxidijdbot')">البوت الرسمي</button>
+<button onclick="window.open('https://t.me/otp2hamo')">قناة NEXIMO</button>
+<button onclick="window.open('https://t.me/S8odtGmMAzNzhk')">مجموعة NEXIMO</button>
+</section>
+
+<section id="platforms" class="hidden">
+<div class="logo">
+<h1>NEXIMO</h1>
+<p>اختار المنصة</p>
+</div>
+<div id="choices"></div>
+<button onclick="goHome()">رجوع</button>
+</section>
+<footer>جميع الحقوق محفوظة © NEXIMO</footer>
+</div>
+<script>
+function enterApp(){
+document.getElementById('home').classList.add('hidden');
+document.getElementById('platforms').classList.remove('hidden');
+}
+function goHome(){
+document.getElementById('platforms').classList.add('hidden');
+document.getElementById('home').classList.remove('hidden');
+}
+const platforms=['فيسبوك','واتساب','تيليجرام','تيك توك','منصات أخرى'];
+document.getElementById('choices').innerHTML=platforms.map(p=>
+`<button class="item" onclick="alert('سيتم عرض الأرقام التجريبية المتاحة لمنصة '+p)">أرقام ${p} ←</button>`
+).join('');
+</script>
+</body>
+</html>
