@@ -58,8 +58,7 @@ document.getElementById(x).classList.add('hidden'));
 document.getElementById(id).classList.remove('hidden');
 }
 
-const platforms=['فيسبوك','واتساب','تيليجرام','تيك توك','منصات أخرى'];
-
+const platforms=['NUMIX','فيسبوك','واتساب','تيليجرام','تيك توك','منصات أخرى'];
 document.getElementById('choices').innerHTML=platforms.map(p=>
 `<button onclick="openPlatform('${p}')">أرقام ${p} ←</button>`
 ).join('');
